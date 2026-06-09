@@ -98,7 +98,10 @@ const Admin = () => {
           </Button>
 
           {error && (
-            <div className="mt-4 p-4 bg-red-50 text-red-600 rounded-md">
+            <div
+              role="alert"
+              className="mt-4 p-4 rounded-md border border-destructive/40 bg-destructive/10 text-destructive"
+            >
               <p className="font-medium">Error:</p>
               <p>{error}</p>
             </div>
@@ -107,7 +110,7 @@ const Admin = () => {
           {response && (
             <div className="mt-4 space-y-2">
               <p className="font-medium">API Response:</p>
-              <pre className="p-4 bg-gray-50 rounded-md overflow-auto max-h-96">
+              <pre className="p-4 bg-muted text-muted-foreground rounded-md overflow-auto max-h-96 text-sm">
                 {JSON.stringify(response, null, 2)}
               </pre>
             </div>

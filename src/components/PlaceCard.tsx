@@ -1,9 +1,8 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Star, MapPin, Phone, Globe, ChevronDown, Send, Check, Copy } from "lucide-react";
+import { MapPin, Phone, Globe, ChevronDown, Send, Check, Copy } from "lucide-react";
 import type { Place } from "@/types/place";
 import { useState, useEffect } from "react";
-import { Loader2 } from "lucide-react";
 import PlaceDetailsComponent from "./PlaceDetails";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { toast } from "sonner";
@@ -146,6 +145,7 @@ const PlaceCard = ({ place, onSelect }: PlaceCardProps) => {
               onClick={handleSelect}
               className="h-8 w-8"
               title="Send to main page"
+              aria-label="Send location details to main page"
             >
               <Send className="h-5 w-5" />
             </Button>
@@ -155,7 +155,7 @@ const PlaceCard = ({ place, onSelect }: PlaceCardProps) => {
       <CardContent className="space-y-2">
         <div className={`space-y-2 ${!isExpanded ? "line-clamp-2" : ""}`}>
           {place["Business Address"] && (
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-muted-foreground">
               <MapPin className="inline-block h-4 w-4 mr-2" />
               {place["Business Address"]}
             </p>
@@ -171,7 +171,7 @@ const PlaceCard = ({ place, onSelect }: PlaceCardProps) => {
               href={place["Website URL"]}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sm text-blue-500 hover:underline block"
+              className="text-sm text-primary hover:underline block"
             >
               <Globe className="inline-block h-4 w-4 mr-2" />
               Visit Website

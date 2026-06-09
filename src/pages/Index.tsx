@@ -2,7 +2,13 @@ import { useEffect, useState } from "react";
 import { Search, MapPin, MessageSquare, Sparkles, Clock, X, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import PlaceCard from "@/components/PlaceCard";
@@ -265,6 +271,14 @@ const Index = () => {
       {/* Results Dialog */}
       <Dialog open={isOpen} onOpenChange={handleDialogChange}>
         <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
+          <DialogHeader>
+            <DialogTitle>Search Results</DialogTitle>
+            <DialogDescription>
+              {brand && location
+                ? `Places matching “${brand}” in ${location}.`
+                : "Places matching your search."}
+            </DialogDescription>
+          </DialogHeader>
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-lg font-semibold">Search Results</h2>
@@ -282,10 +296,23 @@ const Index = () => {
               )}
             </div>
             {isLoading && (
-              <div className="flex flex-col items-center justify-center gap-3 py-12">
+              <div
+                className="flex flex-col items-center justify-center gap-3 py-12"
+                role="status"
+                aria-live="polite"
+              >
                 <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-primary" />
                 <p className="text-sm text-muted-foreground">
                   Scanning the map for matches…
+                </p>
+              </div>
+            )}
+            {!isLoading && places.length === 0 && (
+              <div className="flex flex-col items-center justify-center gap-2 py-12 text-center">
+                <MapPin className="h-8 w-8 text-muted-foreground" />
+                <p className="text-sm font-medium">No places found</p>
+                <p className="text-sm text-muted-foreground">
+                  Try a different brand or city.
                 </p>
               </div>
             )}

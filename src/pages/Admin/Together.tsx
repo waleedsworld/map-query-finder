@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Loader2, Send } from "lucide-react";
+import { ArrowLeft, Loader2, MessageSquare, Send } from "lucide-react";
+import ThemeToggle from "@/components/ThemeToggle";
 import { toast } from "sonner";
 import { callTogetherApi } from "@/services/togetherApi";
 import { Message, Tool } from "@/types/together";
@@ -107,6 +109,15 @@ const Together = () => {
 
   return (
     <div className="container mx-auto p-4 max-w-4xl">
+      <div className="mb-4 flex items-center justify-between">
+        <Button variant="ghost" size="sm" asChild>
+          <Link to="/">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back to search
+          </Link>
+        </Button>
+        <ThemeToggle />
+      </div>
       <Card className="min-h-[600px] flex flex-col">
         <CardHeader>
           <CardTitle>AI Assistant</CardTitle>
@@ -128,28 +139,49 @@ const Together = () => {
         </CardHeader>
         <CardContent className="flex-1 flex flex-col">
           <ScrollArea className="flex-1 h-[400px] pr-4">
-            <div className="space-y-4">
-              {messages.map((message, index) => (
-                <div
-                  key={index}
-                  className={`flex ${
-                    message.role === "user" ? "justify-end" : "justify-start"
-                  }`}
-                >
+            {messages.length === 0 && !isLoading ? (
+              <div className="flex h-[400px] flex-col items-center justify-center gap-2 text-center">
+                <div className="grid h-12 w-12 place-items-center rounded-full bg-muted text-muted-foreground">
+                  <MessageSquare className="h-6 w-6" />
+                </div>
+                <p className="text-sm font-medium">Ask about any place</p>
+                <p className="max-w-xs text-sm text-muted-foreground">
+                  Try “Find a coffee shop in Melbourne” and the assistant will
+                  look it up for you.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-4" aria-live="polite">
+                {messages.map((message, index) => (
                   <div
-                    className={`max-w-[80%] rounded-lg p-3 ${
-                      message.role === "user"
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-muted"
+                    key={index}
+                    className={`flex ${
+                      message.role === "user" ? "justify-end" : "justify-start"
                     }`}
                   >
-                    <pre className="whitespace-pre-wrap font-sans">
-                      {message.content}
-                    </pre>
+                    <div
+                      className={`max-w-[80%] rounded-lg p-3 ${
+                        message.role === "user"
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted text-foreground"
+                      }`}
+                    >
+                      <pre className="whitespace-pre-wrap font-sans">
+                        {message.content}
+                      </pre>
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+                {isLoading && (
+                  <div className="flex justify-start" role="status">
+                    <div className="flex items-center gap-2 rounded-lg bg-muted p-3 text-muted-foreground">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span className="text-sm">Thinking…</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </ScrollArea>
           <div className="flex gap-2 mt-4">
             <Input
@@ -157,9 +189,14 @@ const Together = () => {
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSend()}
               placeholder="Type your message..."
+              aria-label="Message the AI assistant"
               disabled={isLoading}
             />
-            <Button onClick={handleSend} disabled={isLoading}>
+            <Button
+              onClick={handleSend}
+              disabled={isLoading}
+              aria-label="Send message"
+            >
               {isLoading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
