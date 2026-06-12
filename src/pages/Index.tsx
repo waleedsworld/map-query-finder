@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Search, MapPin, MessageSquare, Sparkles, Clock, X } from "lucide-react";
+import { Search, MapPin, MessageSquare, Sparkles, Clock, X, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import PlaceCard from "@/components/PlaceCard";
 import ThemeToggle from "@/components/ThemeToggle";
 import { searchPlaces, type Place } from "@/services/placesApi";
+import { downloadPlacesCsv } from "@/utils/exportPlaces";
 
 const SUGGESTIONS: Array<{ brand: string; location: string }> = [
   { brand: "Coffee", location: "Melbourne" },
@@ -30,6 +31,9 @@ const Index = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [recents, setRecents] = useState<RecentSearch[]>([]);
+  // Terms behind the currently displayed results — kept separate from the live
+  // input state so a meaningful CSV filename survives edits made after a search.
+  const [lastSearch, setLastSearch] = useState<RecentSearch | null>(null);
 
   useEffect(() => {
     try {
@@ -63,6 +67,7 @@ const Index = () => {
     setIsLoading(true);
     setIsOpen(true);
     setPlaces([]);
+    setLastSearch({ brand: b.trim(), location: l.trim() });
     rememberSearch(b.trim(), l.trim());
 
     // Keep the original embed contract: notify a host frame if we're in one.
@@ -110,6 +115,17 @@ const Index = () => {
   const clearRecents = () => {
     setRecents([]);
     localStorage.removeItem(RECENTS_KEY);
+  };
+
+  // Export the currently displayed results as a CSV lead list. The filename is
+  // derived from the search terms so multiple exports stay distinguishable.
+  const handleExport = () => {
+    if (places.length === 0) return;
+    const hint = lastSearch
+      ? `${lastSearch.brand}-${lastSearch.location}`
+      : "places";
+    downloadPlacesCsv(places, hint);
+    toast.success(`Exported ${places.length} result${places.length === 1 ? "" : "s"} to CSV.`);
   };
 
   return (
@@ -250,7 +266,21 @@ const Index = () => {
       <Dialog open={isOpen} onOpenChange={handleDialogChange}>
         <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
           <div className="space-y-4">
-            <h2 className="text-lg font-semibold">Search Results</h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-lg font-semibold">Search Results</h2>
+              {!isLoading && places.length > 0 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleExport}
+                  className="gap-1.5"
+                >
+                  <Download className="h-4 w-4" />
+                  Export CSV
+                </Button>
+              )}
+            </div>
             {isLoading && (
               <div className="flex flex-col items-center justify-center gap-3 py-12">
                 <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-primary" />
