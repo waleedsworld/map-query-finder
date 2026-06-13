@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Star, MapPin, Phone, Globe, ChevronDown, Send, Check } from "lucide-react";
+import { Star, MapPin, Phone, Globe, ChevronDown, Send, Check, Copy } from "lucide-react";
 import type { Place } from "@/types/place";
 import { useState, useEffect } from "react";
 import { Loader2 } from "lucide-react";
@@ -66,15 +66,39 @@ const PlaceCard = ({ place, onSelect }: PlaceCardProps) => {
         type: 'PLACE_SELECTED',
         data: place
       }, '*');
-      
+
       if (onSelect) {
         onSelect(place);
       }
-      
+
       toast.success("Location details sent successfully!");
     } catch (error) {
       console.error("Error sending data to parent:", error);
       toast.error("Failed to send location details");
+    }
+  };
+
+  // Copy the core contact details to the clipboard as a plain-text block so a
+  // user can paste a single lead straight into a CRM, email or notes app.
+  // Only the fields that are actually present are included, and "N/A"
+  // placeholders from the API are dropped.
+  const handleCopyDetails = async () => {
+    const lines = [
+      place["Business Name"],
+      place["Business Address"],
+      place["Business Phone"],
+      place["Business Email"],
+      place["Website URL"],
+    ].filter((value): value is string => Boolean(value) && value !== "N/A");
+
+    const text = lines.join("\n");
+
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success("Business details copied to clipboard.");
+    } catch (error) {
+      console.error("Error copying details:", error);
+      toast.error("Couldn't copy details — clipboard access was blocked.");
     }
   };
 
@@ -106,6 +130,15 @@ const PlaceCard = ({ place, onSelect }: PlaceCardProps) => {
             >
               <Check className="h-4 w-4" />
               Select
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={handleCopyDetails}
+              className="h-8 w-8"
+              title="Copy business details"
+            >
+              <Copy className="h-4 w-4" />
             </Button>
             <Button
               variant="ghost"
