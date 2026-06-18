@@ -1,0 +1,16 @@
+{
+  "name": "Map Query Finder",
+  "short_name": "Map Query",
+  "description": "Search real-world businesses and places by brand and location, with rich place cards and an AI place-lookup chat.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "any",
+      "type": "image/x-icon"
+    }
+  ]
+}
