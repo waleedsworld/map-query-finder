@@ -1,17 +1,37 @@
+<div align="center">
+
 # Map Query Finder 🗺️🔎
 
-**Find any business, anywhere on the map.** Type a brand and a city, and Map
-Query Finder pulls back rich, real-world place cards — opening hours, phone
-numbers, websites, photos, categories and more. Prefer to just _ask_? There's a
-built-in AI assistant that can look places up for you in plain English.
+### Find any business, anywhere on the map — by name, by city, or just by asking.
 
-It's a fast, single-page React app that talks to the [Outscraper](https://outscraper.com)
-Google-Maps places API for search and to [Together AI](https://together.ai) for
-the chat assistant. Light and dark themes included, and it's happy running
-standalone _or_ embedded in an `<iframe>` (it speaks a tidy `postMessage`
-protocol to its host).
+Type a brand and a city and get back rich, real-world place cards — opening
+hours, phone numbers, websites, photos and categories. Prefer to just _ask_?
+A built-in AI assistant looks places up for you in plain English.
 
-![Map Query Finder — landing page](docs/media/landing-light.png)
+[![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)](https://vitejs.dev)
+[![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![TanStack Query](https://img.shields.io/badge/TanStack_Query-5-FF4154?logo=reactquery&logoColor=white)](https://tanstack.com/query)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+![Map Query Finder — light, dark, recents and AI chat](assets/demo.gif)
+
+</div>
+
+---
+
+## 📑 Table of contents
+
+- [Features](#-features)
+- [Screenshots](#-screenshots)
+- [Tech stack](#-tech-stack)
+- [Getting started](#-getting-started)
+- [How it works](#-how-it-works)
+- [Embedding in another site](#-embedding-in-another-site)
+- [Project structure](#-project-structure)
+- [Admin / debug tooling](#-admin--debug-tooling)
+- [License](#-license)
 
 ---
 
@@ -26,17 +46,28 @@ protocol to its host).
   tap away.
 - **Quick-start suggestion chips** — no idea where to begin? Try one of the
   presets.
-- **Light / dark / system theme** — with a one-click toggle, remembered between
-  visits.
+- **Light / dark / system theme** — one-click toggle, remembered between visits.
 - **Fully responsive** — designed mobile-first, comfortable from phone to desktop.
 - **Embeddable** — drop it in an iframe and receive `MODAL_OPEN`,
   `PLACE_SELECTED` and `MODAL_CLOSE` messages on the parent window.
 - **Admin / debug tooling** — raw API testers at `/admin`, `/admin/wrapper` and
   `/admin/together` for poking at responses directly.
 
-|  Dark mode  |  Recent searches  |
-| :---------: | :---------------: |
-| ![Dark mode](docs/media/landing-dark.png) | ![Recent searches](docs/media/recents.png) |
+---
+
+## 📸 Screenshots
+
+|  Landing (light)  |  Dark mode  |
+| :---------------: | :---------: |
+| ![Landing light](docs/media/landing-light.png) | ![Dark mode](docs/media/landing-dark.png) |
+
+|  Recent searches  |  AI chat  |
+| :---------------: | :-------: |
+| ![Recent searches](docs/media/recents.png) | ![AI chat](docs/media/ai-chat.png) |
+
+> The animated banner above (`assets/demo.gif`) is a placeholder stitched from
+> these stills — swap it for a screen recording of a live search whenever you
+> capture one.
 
 ---
 
@@ -48,6 +79,7 @@ protocol to its host).
 - **[React Router](https://reactrouter.com)** for pages
 - **[next-themes](https://github.com/pacocoursey/next-themes)** for theming
 - **[lucide-react](https://lucide.dev)** icons, **[sonner](https://sonner.emilkowal.ski)** toasts
+- **[Outscraper](https://outscraper.com)** Google-Maps places API + **[Together AI](https://together.ai)** (Mixtral) for chat
 
 ---
 
@@ -107,7 +139,38 @@ Open the URL it prints (usually **http://localhost:8080**) and start searching. 
 ```sh
 npm run build     # outputs to dist/
 npm run preview   # serve the production build locally
+npm run lint      # static checks
 ```
+
+---
+
+## 🔧 How it works
+
+A search flows straight from the UI to Outscraper and back — no backend of your
+own to run. The AI assistant wraps that same places lookup as a callable tool,
+so Mixtral can fetch real results mid-conversation.
+
+```mermaid
+flowchart LR
+    U([You]) -->|brand + city| UI[React UI]
+    UI -->|TanStack Query| PA[placesApi.ts]
+    PA -->|HTTPS| OS[(Outscraper<br/>Places API)]
+    OS -->|raw JSON| RM[responseMapper.ts]
+    RM -->|typed Place| Cards[Place cards]
+
+    U -->|plain English| Chat[AI chat]
+    Chat --> TG[togetherApi.ts]
+    TG -->|tool-calling| AI[(Together AI<br/>Mixtral)]
+    AI -.->|calls places tool| PA
+    TG -->|answer| Chat
+```
+
+- **`services/placesApi.ts`** talks to Outscraper and returns raw results.
+- **`utils/responseMapper.ts`** normalises those into the typed `Place` shape
+  the UI renders.
+- **`services/togetherApi.ts`** drives the Mixtral chat and exposes the places
+  lookup as a tool the model can call.
+- **`config.ts`** centralises the env-driven API configuration.
 
 ---
 
@@ -128,12 +191,6 @@ window.addEventListener("message", (event) => {
 
 ---
 
-## 🌐 Live demo
-
-Live demo — deploying soon.
-
----
-
 ## 📁 Project structure
 
 ```
@@ -148,15 +205,30 @@ src/
 │   ├── PlaceCard.tsx      # a single result card
 │   ├── PlaceDetails.tsx   # expanded details view
 │   ├── BusinessHours.tsx  # hours + open/closed logic
+│   ├── SearchForm.tsx     # brand + location inputs
 │   ├── ThemeToggle.tsx    # light/dark switch
 │   └── ui/                # shadcn/ui primitives
 ├── services/              # Outscraper + Together API clients
 ├── utils/                 # response mapping & place helpers
+├── types/                 # Place + Together type definitions
 └── config.ts              # env-driven API configuration
 ```
 
 ---
 
+## 🛠 Admin / debug tooling
+
+Three routes let you inspect the plumbing without leaving the app:
+
+| Route              | What it does                                        |
+| ------------------ | --------------------------------------------------- |
+| `/admin`           | Fire raw requests at the Outscraper places API.     |
+| `/admin/wrapper`   | See how raw responses map into the typed `Place`.   |
+| `/admin/together`  | The AI chat assistant, standalone.                  |
+
+---
+
 ## 📜 License
 
-Personal project by **Waleed Ajmal**. Use it, learn from it, make it yours.
+Released under the [MIT License](LICENSE) by **Waleed Ajmal**. Use it, learn
+from it, make it yours.
