@@ -15,6 +15,8 @@ import PlaceCard from "@/components/PlaceCard";
 import ThemeToggle from "@/components/ThemeToggle";
 import { searchPlaces, type Place } from "@/services/placesApi";
 import { downloadPlacesCsv } from "@/utils/exportPlaces";
+import { useExperiment } from "@/hooks/use-experiment";
+import { CTA_COPY_EXPERIMENT } from "@/experiments/registry";
 
 const SUGGESTIONS: Array<{ brand: string; location: string }> = [
   { brand: "Coffee", location: "Melbourne" },
@@ -40,6 +42,10 @@ const Index = () => {
   // Terms behind the currently displayed results — kept separate from the live
   // input state so a meaningful CSV filename survives edits made after a search.
   const [lastSearch, setLastSearch] = useState<RecentSearch | null>(null);
+
+  // A/B test: primary CTA copy. "action" leans into intent; "control" is neutral.
+  const cta = useExperiment(CTA_COPY_EXPERIMENT);
+  const searchCtaLabel = cta.isControl ? "Search places" : "Find places now";
 
   useEffect(() => {
     try {
@@ -76,6 +82,9 @@ const Index = () => {
     setLastSearch({ brand: b.trim(), location: l.trim() });
     rememberSearch(b.trim(), l.trim());
 
+    // Conversion signal for the CTA-copy experiment.
+    cta.track("search_submitted", { brand: b.trim(), location: l.trim() });
+
     // Keep the original embed contract: notify a host frame if we're in one.
     window.parent.postMessage(
       { type: "MODAL_OPEN", data: { brand: b, location: l } },
@@ -105,6 +114,7 @@ const Index = () => {
   const handleSelect = (place: Place) => {
     try {
       window.parent.postMessage({ type: "PLACE_SELECTED", data: place }, "*");
+      cta.track("place_selected", { name: place["Business Name"] });
       toast.success("Location details sent successfully!");
       setIsOpen(false);
     } catch (error) {
@@ -199,7 +209,7 @@ const Index = () => {
               disabled={isLoading}
             >
               <Search className="mr-2 h-4 w-4" />
-              {isLoading ? "Searching…" : "Search places"}
+              {isLoading ? "Searching…" : searchCtaLabel}
             </Button>
             <Button
               type="button"
