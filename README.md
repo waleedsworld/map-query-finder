@@ -33,6 +33,17 @@ A built-in AI assistant looks places up for you in plain English.
 - [Admin / debug tooling](#-admin--debug-tooling)
 - [License](#-license)
 
+### 🎬 Demo
+
+Search by brand and location, watch the loading state, and get back a stack of
+rich place cards — all in a couple of seconds.
+
+![Map Query Finder — search demo](assets/demo.gif)
+
+|  Landing  |  Search results  |
+| :-------: | :--------------: |
+| ![Landing page](assets/landing.png) | ![Search results](assets/search-results.png) |
+
 ---
 
 ## ✨ Features
