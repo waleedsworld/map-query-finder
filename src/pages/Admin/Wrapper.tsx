@@ -6,8 +6,9 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Textarea } from "@/components/ui/textarea";
 import { reformatResponse } from "@/utils/responseMapper";
+import { OUTSCRAPER_API_KEY } from "@/config";
 
-const DEFAULT_API_KEY = "YjE5YzI1NzQ0MTRjNGQwOWJmYzU3YzZmNmU5NDZiNTZ8N2Y5YWRkMjA2Ng";
+const DEFAULT_API_KEY = OUTSCRAPER_API_KEY;
 
 const Wrapper = () => {
   const [apiKey, setApiKey] = useState(DEFAULT_API_KEY);

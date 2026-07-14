@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { OUTSCRAPER_API_KEY, OUTSCRAPER_BASE_URL } from "@/config";
 
 const Admin = () => {
   const [query, setQuery] = useState("");
@@ -12,8 +13,8 @@ const Admin = () => {
   const [response, setResponse] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const API_BASE_URL = "https://api.app.outscraper.com/maps/search-v3";
-  const API_KEY = "YjE5YzI1NzQ0MTRjNGQwOWJmYzU3YzZmNmU5NDZiNTZ8N2Y5YWRkMjA2Ng";
+  const API_BASE_URL = OUTSCRAPER_BASE_URL;
+  const API_KEY = OUTSCRAPER_API_KEY;
 
   const handleTest = async () => {
     setIsLoading(true);

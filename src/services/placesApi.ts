@@ -1,8 +1,9 @@
 import { toast } from "sonner";
 import type { Place } from "@/types/place";
 import { reformatResponse } from "@/utils/responseMapper";
+import { OUTSCRAPER_API_KEY, OUTSCRAPER_BASE_URL } from "@/config";
 
-const API_BASE_URL = "https://api.app.outscraper.com/maps/search-v3";
+const API_BASE_URL = OUTSCRAPER_BASE_URL;
 
 export interface SearchParams {
   brand: string;
@@ -23,7 +24,7 @@ export const searchPlaces = async ({ brand, location, limit = 5 }: SearchParams)
       dropDuplicates: "true"
     });
 
-    const API_KEY = "YjE5YzI1NzQ0MTRjNGQwOWJmYzU3YzZmNmU5NDZiNTZ8N2Y5YWRkMjA2Ng";
+    const API_KEY = OUTSCRAPER_API_KEY;
 
     console.log("API Request URL:", `${API_BASE_URL}?${params}`);
     console.log("Query Parameters:", Object.fromEntries(params));
