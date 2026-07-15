@@ -15,6 +15,8 @@ A built-in AI assistant looks places up for you in plain English.
 [![TanStack Query](https://img.shields.io/badge/TanStack_Query-5-FF4154?logo=reactquery&logoColor=white)](https://tanstack.com/query)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
+**Live demo:** deploying soon
+
 ![Map Query Finder — light, dark, recents and AI chat](assets/demo.gif)
 
 </div>
